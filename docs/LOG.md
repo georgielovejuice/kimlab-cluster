@@ -36,3 +36,10 @@ kim-sever, PVE 9.2.10. Newest last.
 - 3.3 first plan had scsi_hardware virtio-scsi-pci (provider default, not template value), iothread ignored there. Set virtio-scsi-single + serial_device + vga serial0 explicitly. Lesson: anything not in the resource gets the provider default.
 - 3.3 apply OK over tailnet, no 403 (Sys.Audit still not needed). Second plan: No changes.
 - 3.3 ssh via bastion to all 4: hostnames k3s-cp1/w1/w2/w3, / 30G (8% used), cloud-init done. Unique host key per node (machine-id truncate worked).
+- 4 k3s by hand (Ansible next): server on cp1 (--node-ip 10.27.20.11), agents w1-w3 via K3S_URL https://10.27.20.11:6443 + token piped from cp1, not shown. k3s v1.37.4+k3s1, containerd 2.3.8.
+- 4 kubectl get nodes: 4 Ready, internal IPs .11 .21 .22 .23. kube-system all Running/Completed (traefik helm-install 2 restarts while CRDs land, normal). svclb-traefik 1 per node.
+- 5 kubectl on Mac: kubeconfig ~/.kube/kimlab.yaml (600, not in repo), tunnel ssh -N -L 6443:10.27.20.11:6443 kim-sever.
+- 5 whoami deployment, 3 replicas on w1 w2 w3, Service ClusterIP 10.43.193.43. curl loop from cp1 rotates across all 3.
+- 5 drain k3s-w1: cordoned, pod evicted, replacement scheduled on k3s-cp1 (control plane not tainted in k3s). uncordon: pods do not move back (no automatic rebalance).
+- 5 open: curl loop was stopped before the drain, so failed-request count during drain not measured yet. Redo with loop running.
+- 5 todo: taint cp1 (NoSchedule) so workloads stay on workers; readiness probe + PDB minAvailable 2 for zero-downtime drain.
